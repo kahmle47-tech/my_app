@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1075111669052",
+    "project_id": "ahmle-81747",
+    "storage_bucket": "ahmle-81747.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1075111669052:android:f81eddd6cef946c1bc4239",
+        "android_client_info": {
+          "package_name": "com.example.my_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCHYMbKCnE_zQpUiOJQJfNx81IHB94mAjc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
