@@ -40,6 +40,22 @@ void main() {
     expect(settings.whatsAppNumber, '9647701234567');
   });
 
+  test('legacy store name migrates to the new brand', () async {
+    SharedPreferences.setMockInitialValues({
+      'local_store_settings': ['عطور حسين رائد', '9647830120286'],
+    });
+
+    final LocalStoreSettings settings = LocalStoreSettings.instance;
+    await settings.load();
+
+    expect(settings.storeName, 'حسين رعد براند');
+    expect(
+      (await SharedPreferences.getInstance())
+          .getStringList('local_store_settings')?.first,
+      'حسين رعد براند',
+    );
+  });
+
   testWidgets('the local assistant answers perfume price questions', (
     tester,
   ) async {

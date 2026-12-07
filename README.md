@@ -1,4 +1,24 @@
-# عطور حسين رائد
+# حسين رعد براند
+
+## تشغيل نسخة Samar التجريبية
+
+شغّل تطبيق الرحلات المنفصل مع إبقاء تطبيق المتجر كما هو:
+
+```powershell
+flutter pub get
+flutter run -d chrome -t .\lib\samar_app.dart
+```
+
+فعّل Email/Password في Firebase Authentication، وانشر قواعد Firestore بعد مراجعتها:
+
+```powershell
+firebase deploy --only firestore:rules
+```
+
+إنشاء السائقين واعتمادهم إداري فقط: أضف مستندًا إلى `drivers/{uid}` بحقل
+`approvalStatus: "approved"` من بيئة موثوقة. لا تمنح التطبيق صلاحية ترقية
+الحسابات. النسخة التجريبية تنشئ طلبات رحلات وتعرض تحديثاتها الفورية عبر Firestore؛
+ولا تتضمن حاليًا خرائط أو GPS أو احتساب أجرة نهائية.
 
 ## تشغيل نسخة المتجر
 

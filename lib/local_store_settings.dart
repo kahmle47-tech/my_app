@@ -4,7 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 class LocalStoreSettings extends ChangeNotifier {
   LocalStoreSettings._();
 
-  static const List<String> _defaults = ['عطور حسين رائد', '9647830120286'];
+  static const String _legacyStoreName = 'عطور حسين رائد';
+  static const List<String> _defaults = ['حسين رعد براند', '9647830120286'];
   static const String _storageKey = 'local_store_settings';
 
   static final LocalStoreSettings instance = LocalStoreSettings._();
@@ -29,8 +30,14 @@ class LocalStoreSettings extends ChangeNotifier {
     }
 
     final String phone = _normalizePhone(saved[1]);
-    _storeName = saved[0].trim();
+    final String savedName = saved[0].trim();
+    _storeName = savedName == _legacyStoreName ? _defaults[0] : savedName;
     _whatsAppNumber = phone;
+    if (_storeName != savedName) {
+      final bool migrated = await (await SharedPreferences.getInstance())
+          .setStringList(_storageKey, [_storeName, phone]);
+      if (!migrated) throw StateError('تعذر تحديث اسم المتجر على هذا الجهاز.');
+    }
     notifyListeners();
   }
 

@@ -18,7 +18,7 @@ import 'local_store_settings.dart';
 import 'perfume_services.dart';
 
 const String adminEmail = 'kahmle47@gmail.com';
-const String _appName = 'عطور حسين رائد';
+const String _appName = 'حسين رعد براند';
 const String _instagramUrl =
     'https://www.instagram.com/ham.b30?dmpr=bGVyMHRlbGk0eDlm';
 const Color _gold = Color(0xFFD8B45A);
@@ -272,7 +272,7 @@ class _StoreShellState extends State<StoreShell> {
 
     if (!mounted) return;
     final RemoteNotification? notification = message.notification;
-    final String title = notification?.title ?? 'إشعار من عطور حسين رائد';
+    final String title = notification?.title ?? 'إشعار من حسين رعد براند';
     final String body = notification?.body ?? '';
     _showMessage(context, '$title${body.isEmpty ? '' : '\n$body'}');
   }
@@ -596,7 +596,7 @@ class _StoreShellState extends State<StoreShell> {
               const Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(
-                  'عطور حسين رائد',
+                  'حسين رعد براند',
                   style: TextStyle(color: Colors.white38, fontSize: 11),
                 ),
               ),
@@ -1401,7 +1401,7 @@ class _ChatPageState extends State<ChatPage> {
   final TextEditingController _controller = TextEditingController();
   final List<_ChatMessage> _messages = [
     const _ChatMessage(
-      text: 'أهلًا بك في عطور حسين رائد. كيف أستطيع مساعدتك؟',
+      text: 'أهلًا بك في حسين رعد براند. كيف أستطيع مساعدتك؟',
       fromBot: true,
     ),
   ];
@@ -1606,7 +1606,7 @@ class _AccountPageState extends State<AccountPage> {
               backgroundColor: Color(0xFF3B301A),
               child: Icon(Icons.person, color: _gold),
             ),
-            title: Text(user.displayName ?? 'زبون عطور حسين رائد'),
+            title: Text(user.displayName ?? 'زبون حسين رعد براند'),
             subtitle: Text(user.email ?? ''),
           ),
         ),
@@ -1854,7 +1854,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 const Icon(Icons.spa_outlined, size: 58, color: _gold),
                 const SizedBox(height: 12),
                 Text(
-                  _createAccount ? 'انضم إلى عطور حسين رائد' : 'مرحبًا بعودتك',
+                  _createAccount ? 'انضم إلى حسين رعد براند' : 'مرحبًا بعودتك',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 22,

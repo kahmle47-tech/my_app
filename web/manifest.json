@@ -1,11 +1,11 @@
 {
-    "name": "تحكم التطبيقات",
-    "short_name": "تحكم التطبيقات",
+    "name": "حسين رعد براند",
+    "short_name": "حسين رعد براند",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "مشاركة التطبيقات وإدارتها بسهولة.",
+    "description": "متجر حسين رعد براند للعطور.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

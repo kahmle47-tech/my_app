@@ -60,7 +60,7 @@ exports.broadcastAppUpdate = onDocumentWritten(
       topic: "customers",
       notification: {
         title: "تحديث جديد متوفر",
-        body: `حدّث تطبيق عطور حسين رائد إلى الإصدار ${release.latestVersion}.`,
+        body: `حدّث تطبيق حسين رعد براند إلى الإصدار ${release.latestVersion}.`,
       },
       data: {
         type: "app_update",
