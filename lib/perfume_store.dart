@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -1818,6 +1819,15 @@ class _SignInScreenState extends State<SignInScreen> {
     });
   }
 
+  Future<void> _googleAuth() async {
+    await _runAuth((auth) {
+      final GoogleAuthProvider provider = GoogleAuthProvider();
+      return kIsWeb
+          ? auth.signInWithPopup(provider)
+          : auth.signInWithProvider(provider);
+    });
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(_createAccount ? 'إنشاء حساب' : 'تسجيل الدخول')),
@@ -1831,6 +1841,16 @@ class _SignInScreenState extends State<SignInScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const Text(
+                  'هلا وسهلا بيكم',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: _gold,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
                 const Icon(Icons.spa_outlined, size: 58, color: _gold),
                 const SizedBox(height: 12),
                 Text(
@@ -1926,6 +1946,11 @@ class _SignInScreenState extends State<SignInScreen> {
                     label: const Text('إعادة كلمة مرور المدير عبر البريد'),
                   ),
                 const Divider(height: 28),
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : _googleAuth,
+                  icon: const Icon(Icons.g_mobiledata),
+                  label: const Text('المتابعة باستخدام Google'),
+                ),
                 OutlinedButton.icon(
                   onPressed: _busy ? null : _facebookAuth,
                   icon: const Icon(Icons.facebook),

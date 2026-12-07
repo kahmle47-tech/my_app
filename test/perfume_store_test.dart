@@ -18,10 +18,13 @@ void main() {
     );
   });
 
-  testWidgets('sign-in no longer offers Google authentication', (tester) async {
+  testWidgets('sign-in offers Google and Facebook authentication', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MaterialApp(home: SignInScreen()));
 
-    expect(find.text('المتابعة باستخدام Google'), findsNothing);
+    expect(find.text('هلا وسهلا بيكم'), findsOneWidget);
+    expect(find.text('المتابعة باستخدام Google'), findsOneWidget);
     expect(find.text('المتابعة باستخدام Facebook'), findsOneWidget);
   });
 
