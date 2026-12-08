@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
@@ -23,6 +24,8 @@ const String _instagramUrl =
     'https://www.instagram.com/ham.b30?dmpr=bGVyMHRlbGk0eDlm';
 const Color _gold = Color(0xFFD8B45A);
 const Color _surface = Color(0xFF171717);
+const Color _walnut = Color(0xFF6F4E37);
+const Color _walnutDark = Color(0xFF35241C);
 
 void main() {
   runApp(const PerfumeStoreApp());
@@ -1049,13 +1052,13 @@ class _AdCard extends StatelessWidget {
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(18),
       color: _surface,
-      border: Border.all(color: Colors.white10),
+      border: Border.all(color: _walnut.withValues(alpha: 0.7)),
     ),
     child: imageUrl == null || imageUrl!.isEmpty
         ? DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFF332A17 + (index * 0x00020202)), _surface],
+                colors: [_walnut, _walnutDark],
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
               ),
@@ -1079,7 +1082,7 @@ class _AdCard extends StatelessWidget {
                 imageUrl!,
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) => const Center(
-                  child: Icon(Icons.broken_image_outlined, color: _gold),
+                  child: Icon(Icons.broken_image_outlined, color: _walnut),
                 ),
               ),
               Align(
@@ -1090,7 +1093,7 @@ class _AdCard extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Colors.transparent, Colors.black87],
+                      colors: [Colors.transparent, _walnutDark],
                     ),
                   ),
                 ),
@@ -1178,18 +1181,39 @@ class _PostCard extends StatelessWidget {
   Widget build(BuildContext context) => Card(
     color: _surface,
     margin: const EdgeInsets.only(bottom: 10),
+    clipBehavior: Clip.antiAlias,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: BorderSide(color: _walnut.withValues(alpha: 0.75)),
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (post['imageUrl'] is String &&
-            (post['imageUrl'] as String).isNotEmpty)
-          Image.network(
-            post['imageUrl'] as String,
-            height: 170,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) =>
-                const SizedBox(height: 80, child: Icon(Icons.broken_image)),
+        SizedBox(
+          height: 190,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              _PerfumeImage(
+                imageUrl: post['imageUrl'] as String?,
+                placeholderIcon: Icons.local_florist_outlined,
+              ),
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: Container(
+                  height: 42,
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.transparent, _walnutDark],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
+        ),
         Padding(
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -1209,6 +1233,42 @@ class _PostCard extends StatelessWidget {
       ],
     ),
   );
+}
+
+class _PerfumeImage extends StatelessWidget {
+  const _PerfumeImage({
+    required this.imageUrl,
+    required this.placeholderIcon,
+    this.fit = BoxFit.cover,
+  });
+
+  final String? imageUrl;
+  final IconData placeholderIcon;
+  final BoxFit fit;
+
+  Widget _placeholder() => DecoratedBox(
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        colors: [_walnut, _walnutDark],
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+      ),
+    ),
+    child: Center(
+      child: Icon(placeholderIcon, size: 44, color: _gold),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final url = imageUrl?.trim();
+    if (url == null || url.isEmpty) return _placeholder();
+    return Image.network(
+      url,
+      fit: fit,
+      errorBuilder: (context, error, stackTrace) => _placeholder(),
+    );
+  }
 }
 
 class CatalogPage extends StatelessWidget {
@@ -1318,27 +1378,10 @@ class ProductCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: imageUrl == null || imageUrl.isEmpty
-                ? const ColoredBox(
-                    color: Color(0xFF29251C),
-                    child: Center(
-                      child: Icon(Icons.spa_outlined, size: 44, color: _gold),
-                    ),
-                  )
-                : Image.network(
-                    imageUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) =>
-                        const ColoredBox(
-                          color: Color(0xFF29251C),
-                          child: Center(
-                            child: Icon(
-                              Icons.broken_image_outlined,
-                              color: _gold,
-                            ),
-                          ),
-                        ),
-                  ),
+            child: _PerfumeImage(
+              imageUrl: imageUrl,
+              placeholderIcon: Icons.spa_outlined,
+            ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(11, 10, 11, 9),
@@ -2618,6 +2661,7 @@ class AdminDashboard extends StatelessWidget {
     final TextEditingController title = TextEditingController();
     final TextEditingController body = TextEditingController();
     XFile? image;
+    Uint8List? imageBytes;
     final bool? saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -2644,12 +2688,28 @@ class AdminDashboard extends StatelessWidget {
                       imageQuality: 85,
                     );
                     if (picked != null) {
-                      setDialogState(() => image = picked);
+                      final bytes = await picked.readAsBytes();
+                      setDialogState(() {
+                        image = picked;
+                        imageBytes = bytes;
+                      });
                     }
                   },
                   icon: const Icon(Icons.image_outlined),
-                  label: Text(image?.name ?? 'اختيار صورة (اختياري)'),
+                  label: Text(image?.name ?? 'اختيار صورة العطر (مطلوبة)'),
                 ),
+                if (imageBytes != null) ...[
+                  const SizedBox(height: 10),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.memory(
+                      imageBytes!,
+                      height: 150,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -2659,12 +2719,18 @@ class AdminDashboard extends StatelessWidget {
               child: const Text('إلغاء'),
             ),
             FilledButton(
-              onPressed: () async {
-                if (title.text.trim().isEmpty) return;
+              onPressed: image == null
+                  ? null
+                  : () async {
+                if (title.text.trim().isEmpty) {
+                  _showMessage(dialogContext, 'اكتب عنوان المنشور أولاً.');
+                  return;
+                }
                 try {
-                  final String? imageUrl = image == null
-                      ? null
-                      : await PerfumeServices.uploadImage(image!, 'posts');
+                  final String imageUrl = await PerfumeServices.uploadImage(
+                    image!,
+                    'posts',
+                  );
                   await PerfumeServices.addPost(
                     title: title.text.trim(),
                     body: body.text.trim(),
@@ -3244,21 +3310,25 @@ class _ManagedContentTile extends StatelessWidget {
 
     return Card(
       color: _surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: _walnut.withValues(alpha: 0.55)),
+      ),
       child: ListTile(
         leading: imageUrl == null || imageUrl.isEmpty
             ? const CircleAvatar(
-                backgroundColor: Color(0xFF3B301A),
-                child: Icon(Icons.image_outlined, color: _gold),
+                backgroundColor: _walnutDark,
+                child: Icon(Icons.image_outlined, color: _walnut),
               )
             : ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: Image.network(
-                  imageUrl,
+                child: SizedBox(
                   width: 52,
                   height: 52,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) =>
-                      const Icon(Icons.broken_image_outlined, color: _gold),
+                  child: _PerfumeImage(
+                    imageUrl: imageUrl,
+                    placeholderIcon: Icons.broken_image_outlined,
+                  ),
                 ),
               ),
         title: Text(_title(data)),
